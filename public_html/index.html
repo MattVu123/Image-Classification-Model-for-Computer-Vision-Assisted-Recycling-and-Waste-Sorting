@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Classification Model for Computer Vision Assisted Recycling and Waste Sorting</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f4f4;
+            text-align: center;
+            margin: 50px;
+            color: #333;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            margin-top: 30px;
+            margin-right: 10px;
+            background-color: #3498db;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .card {
+            max-width: 900px;
+            margin: 30px auto 0;
+            background: white;
+            border-radius: 8px;
+            padding: 24px 28px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+            text-align: left;
+        }
+        .card h2 {
+            margin-top: 0;
+            color: black;
+            font-size: 1.25rem;
+        }
+        .card p, .card li {
+            line-height: 1.6;
+            margin: 10px 0;
+            color: black;
+        }
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+            margin-top: 8px;
+        }
+        .category {
+            background: #eef6fb;
+            color: #155d8b;
+            padding: 6px 10px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+        }
+        ol {
+            padding-left: 20px;
+        }
+        @media (max-width: 600px) {
+            body { margin: 20px; }
+            .card { padding: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Title -->
+    <h1 style="color: black;">Image Classification Model for Computer Vision Assisted Recycling and Waste Sorting</h1>
+
+    <!-- Authors -->
+    <h3 style="color: black;">
+        Authors: Matthew Vu and Max Pabilonia<br>
+        Instructor: Can Nguyen<br>
+        Course: AIT 582 DL1<br>
+        George Mason University
+    </h3>
+
+    <!-- Project Proposal Link -->
+    <a href="docs/Project Proposal.pdf" target="_blank" class="btn">
+    Project Proposal
+    </a>
+
+    <!-- Project Milestone 1 Link -->
+    <a href="docs/Project Milestone 1.pdf" target="_blank" class="btn">
+    Project Milestone 1
+    </a>
+
+    <!-- Project Milestone 2 Link -->
+    <a href="docs/Project Milestone 2.pdf" target="_blank" class="btn">
+    Project Milestone 2
+    </a>
+
+    <!-- Project Paper Link -->
+    <a href="docs/Final Paper.pdf" target="_blank" class="btn">
+    Final Paper
+    </a>
+
+    <!-- Project Slides Link -->
+    <a href="docs/Project Slides.pdf" target="_blank" class="btn">
+    Project Slides
+    </a>
+
+    <!-- Project Code Link -->
+    <a href="https://drive.google.com/drive/folders/13Ay5co3RUwmdnEtlsFq2o6wc6wIhJfUU?usp=sharing" target="_blank" class="btn">
+    Project Code Link (Google Drive)
+    </a>
+
+
+    <!-- Abstract Card -->
+    <div class="card" role="region" aria-label="Abstract">
+        <h2>Abstract</h2>
+        <p>
+           There is global rise in municipal solid waste (MSW).  However, current manual waste sorting techniques for recycling and composting pose dangers to employees.  
+            So, automated waste sorting solutions using AI, cameras, and robotics are being sought to sort MSW in recycling facilities. Machine learning algorithms, like convolutional neural networks (CNNs), 
+            for computer vision can identify, track, and classify objects either in static images or in videos with movement.  Models that can perform this task while being deployed on edge-computing
+            solutions are necessary to build automated waste sorting systems.  This project compares the performance of EfficientNetB0 and MobileNetV2 when classifying static images of waste into nine waste categories.  
+            At the same time, this project applies LIME explainable AI (XAI) techniques to understand reasons for classifications.  The performance of EfficientNetB0 was superior with a classification accuracy of 91% on 
+            the validation dataset and 92% accuracy against the test set.  Also, according to XAI, backgrounds of the images contributed to the classification choices in addition to the type of object.  
+        </p>
+    </div>
+
+    <!-- Intro Card -->
+    <div class="card" role="region" aria-label="Project Description">
+        <h2>I.	INTRODUCTION, BACKGROUND, AND MOTIVIATION</h2>
+        <p>
+            Municipal solid waste (MSW) production has been an increasing global crisis. Roughly 2 billion tons of MSW were produced globally in 2023, and 
+            projections suggested this could nearly double to approximately 4 billion tons per year by 2025 [1]. Much of this waste ends up in landfills or
+            is dumped in remote locations, especially in rapidly developing regions of the world. Only a fraction of the waste is diverted from disposal to
+            recycling or composting. For example, the United States recycled about 32% of its MSW in 2018 [2]. As industries and populations continue to rise
+            in certain regions of the world, waste generation grows as well. This rising waste generation puts strain on recycling infrastructure.
+        </p>
+
+        <p>
+            Additionally, the increasing MSW crisis has serious environmental and social impacts. Landfill waste decomposes anaerobically, 
+            which produces greenhouse gas emissions, such as methane and carbon dioxide, that are causing climate change. In fact, landfills
+            are one of the most significant sources of human-caused methane emissions. For example, landfills emitted about 15% of the domestic 
+            methane emissions in the United States during 2019 [3]. Moreover, landfills can leach toxic chemicals and contaminants into soil and groundwater. 
+            Landfill fires and trash burning also emit toxic air pollution. All of these issues with landfills can cause ecosystem, public health, and economic issues.
+            In contrast, improved recycling and waste and landfill reduction can improve resource conservation, lower pollution, reduce the need for raw materials, and 
+            save land space.
+        </p>
+
+        <p>
+            Solutions that can improve the efficiency of waste management systems, recycling, and composting operations while decreasing reliance on landfills, improving employee safety, and well-being, are an area of ongoing research. As a result, one promising solution is to utilize automation and machines to perform automated sorting for employees. Automated systems integrated with artificial intelligence (e.g., neural networks), remote sensors (e.g., cameras and IR sensors), and machinery/robotics (e.g., conveyor belts, robotic arms) can improve the issues outlined above because they can work faster, work consistently, reduce human sorting errors, and operate in hazardous conditions without requiring humans to be exposed to toxins. 
+        <p>
+            For this current project, the main objectives are to experiment with, further train, fine-tune, hyperparameter tune, optimize, and evaluate pre-trained convolutional neural networks (CNNs), EfficientnetB0 and MobileNetV2, through transfer learning, to classify images of waste into nine distinct categories that need to be post-processed differently: Cardboard, Food Organics, Glass, Metal, Miscellaneous Trash, Paper, Plastic, Textile Trash, and Vegetation.  The project team will also deploy an explainable AI (XAI) technique, called Local Interpretable Model-Agnostic Explanations (LIME), to better understand model predictions and enhance interpretability. 
+        </p>
+
+        <p>
+            In the end, a trained, fine-tuned, optimized, and evaluated CNN that can classify images of waste into their distinct categories will be created. This CNN will add to the conversation on the potential of using artificial intelligence to perform waste sorting and management by providing an MLOps pipeline; a final model that resulted from experimenting with candidate CNN models; and model interpretations.     
+        </p>
+    </div>
+
+    <div class="card" role="region" aria-label="Project Description">
+        <h2>II.	RESEARCH QUESTIONS AND HYPOTHESIS</h2>
+        <p>
+        Below are the research questions and their associated hypotheses/predictions.  The hypotheses were formulated based on literature review, general knowledge, and past experiences.
+        </p>
+        <p>
+        Question 1: Can pre-trained convolutional neural networks (CNNs), specifically EfficientNetB0 and MobileNetV2, be further trained, fine-tuned, hyperparameter tuned, and evaluated through transfer learning to develop a multi-class classification model that improves efficiency in recycling and waste disposal?
+        </p>
+        <p>
+        Hypothesis 1: Yes, pre-trained convolutional neural networks (CNNs), specifically EfficientNetB0 and MobileNetV2, can be further trained, fine-tuned, hyperparameter tuned, and evaluated through transfer learning to develop a multi-class classification model that improves efficiency in recycling and waste disposal.
+        </p>
+        <p>
+        Question 2: Out of the CNNs experimented with, which has the best predictive performance?
+        </p>
+        <p>
+        Hypothesis 2: The EfficientNetB0 model is predicted to achieve the highest predictive performance due to its more robust architecture and higher complexity compared to the lighter and less complex MobileNetV2.
+        </p>
+        <p>
+        Question 3: Are the CNNs able to outperform naïve baseline models that simply predict based on the majority class, a uniform random class distribution, and a weighted random class distribution?
+        </p>
+        <p>
+        Hypothesis 3: Yes, the CNNs will be able to perform better than naïve baseline models, as prior studies have demonstrated that CNNs achieve strong predictive performance on similar image classification tasks.
+        </p>
+        <p>
+        Question 4: How can explainable AI (XAI) techniques, such as LIME, be applied to interpret model predictions and identify factors contributing to classifications in waste categorization? 
+        </p>
+        <p>
+        Hypothesis 4: LIME will reveal the features or image regions that most influence model predictions to help explain why classifications occurred and enhance interpretability.
+        </p>
+    </div>
+
+    <div class="card" role="region" aria-label="III.	LITERATURE REVIEW">
+        <h2>III.	LITERATURE REVIEW</h2>
+        <p>
+        This type of research project has been conducted in the past. The article by Single, Iranmanesh, and Raad [5] used the RealWaste dataset to experiment with transfer learning techniques to perform waste image classification.  They retrained and fine-tuned VGG-16, InceptionResNetV2, DenseNet121, Inception V3, and MobileNetV2 CNN models to perform image classification for waste categorization. They discovered that the Inception V3 model performed the best by reaching an 89.19% classification accuracy on the test set. This paper showed that deep learning could be used for waste classification. However, classification accuracy will need to be improved for a fully automated system.  Also, an understanding and explanations for classification will need to be established. 
+        </p>
+        <p>
+        Another relevant study by Laksono et al. [6] focused on inorganic packaging waste classification using deep learning. The authors evaluated five pre-trained CNN architectures, Xception, Inception V3, ResNet-50, ResNet-50 V2, and DenseNet-201, and found that fine-tuning DenseNet-201 achieved the highest performance with 95.6% accuracy on the test set and F1-score of 0.96. While their results demonstrate the effectiveness of transfer learning for waste sorting, the study did not incorporate any explainable AI techniques to interpret model predictions or highlight which image features influenced the classification. In contrast, our project investigates a different combination of candidate models, EfficientNetB0 and MobileNetV2, and integrates LIME XAI to provide interpretability alongside high classification performance, thus offering insights into how and why the models make specific predictions.
+        </p>
+        <p>
+        Furthermore, a review article by Dawar et al. [7] conducted a systematic review of a combination of classical machine learning (e.g. support vector machines and random forests) and deep learning (e.g. CNNs and multi-layer perceptrons) techniques used for waste management seen in previous studies. The authors reported that some of the previous studies developed classifiers for waste that exceeded 99% accuracy in their experiments.  However, multiple challenges still need to be addressed in the development of this technology before models will be suitable for deployment in autonomous waste sorting systems.  For example, there is a need for models with improved interpretability and real-time accuracy, as well as scalable technical solutions suitable for low-cost technologies in underserved regions and smaller MSW plants.
+        </p>
+        <p>
+        Now, the research presented in this current paper differs from these previous studies in several ways.  Although the current paper uses the same dataset as [5] and pursues similar research objectives, the current paper investigates a different combination of CNN models, EfficientNetB0 and MobileNetV2, which will be trained, fine-tuned, hyperparameter optimized, and evaluated. Additionally, this current paper employs the explainable AI (XAI) technique LIME to provide insights into the models’ predictions and image features influencing them.  This XAI approach was not applied in prior research.
+        </p>
+        <p>
+        In terms of their suitability for this project, EfficientNetB0 and MobileNetV2 offer complementary advantages for waste classification tasks. EfficientNetB0 provides a more complex and robust architecture capable of achieving high predictive performance, while MobileNetV2 is lightweight and optimized for deployment on edge computing platforms, such as NVIDIA Jetson devices, allowing low-latency, real-time analysis.  By comparing these two models, this study aims to evaluate the trade-offs between model complexity, accuracy, and deployability.  This provides insights into their practical applicability for automated waste sorting systems.
+        </p>
+        <p>
+        EfficientNetB0 is a CNN pre-trained on the ImageNet dataset and transfer learning can be applied to fine-tune and further train it to specific applications.  It is known as the base model in the EfficientNet family of convolutional neural networks (CNNs) used for image classification [8].  The EfficientNet family was introduced by Tan and Le at Google AI in 2019 [9] to improve both accuracy and computational efficiency.  A key innovation of EfficientNet is its compound scaling method, which uniformly scales the network’s depth, width, and resolution using a fixed set of coefficients.  This approach allows the model to achieve higher accuracy while maintaining efficiency.  The EfficientNet family ranges from the smallest model, B0, to the largest, B7. EfficientNetB0, being the smallest and most efficient, is particularly suitable for tasks requiring a balance between performance and computational cost.  These reasons make EfficientNetB0  well-suited for the current project because it has strong predictive capabilities, is a CNN, and can be deployed on a physical device used to categorize waste. 
+	    </p>
+        <p>
+        Similarly, MobileNetV2 is a CNN pre-trained on the ImageNet dataset and transfer learning can be applied to fine-tune and further train it to specific applications.  However, MobileNetV2 is lighter, simpler, and has fewer parameters than EfficientNetB0.  The MobileNetV2 architecture was introduced by Sandler et al. [10] in 2018 for efficient image classification on mobile and edge devices.  It is designed to be lightweight and computationally efficient while maintaining competitive accuracy.  The model’s key innovation is the use of inverted residual bottleneck blocks with linear bottlenecks, which reduce computational cost and memory usage without sacrificing representational power.  MobileNetV2 has been widely adopted for applications requiring real-time inference on resource-constrained devices due to its efficiency and flexibility [11].  These reasons make it well-suited for the current project to categorize waste.
+	    </p>
+        <p>
+        As for Local Interpretable Model-Agnostic Explanations (LIME), it is a widely used technique for explaining predictions from complex “black box” machine learning models, including deep neural networks.  Introduced by Ribeiro et al. [12] in 2016, LIME works by generating perturbed samples around a given input and fitting a simple, interpretable surrogate model to approximate the local behavior of the complex model.  This approach allows identification of the input features or regions that strongly influence a prediction, which provides human-readable, instance-specific explanations. LIME is model-agnostic and has been applied across a variety of data types, including images, text, and tabular datasets, making it a versatile tool in explainable AI (XAI).  However, LIME explanations are inherently local and may vary across runs due to their random sampling process, highlighting the need for careful interpretation.
+        </p>    
+    </div>
+
+    <div class="card" role="region" aria-label="IV.	DATASET">
+        <h2> DATASET</h2>
+        <h3> A. Overview</h3>
+        <p>
+            The dataset that was experimented with and used to train, tune, optimize, and evaluate the CNNs was called RealWaste, provided by the UCI Machine Learning Repository [5].  This dataset consisted of 4,752 colored 524x524 resolution images of waste items across nine major material types, collected within an authentic landfill environment. These images were manually labeled and placed in their waste type. When downloading the dataset, images were in subfolders named after their material type and class label. The target labels/categories were cardboard, food organics, glass, metal, miscellaneous trash, paper, plastic, textile trash, and vegetation with 461, 411, 420, 790, 495, 500, 921, 318, and 436 images, respectively. The link to the dataset can be found here: https://archive.ics.uci.edu/dataset/908/realwaste.  A set of example images from the training set is found in Fig. 1. after data splitting was performed in the later processing steps.
+        </p>
+        <p>
+            The RealWaste file structure came in the following format:
+        </p>
+        <img src="artifacts/file_structure.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <img src="artifacts/fig_1.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>
+            Fig. 1.	One example image from each waste category found in the training set.
+        </p>
+        <h3>Data Quality</h3>
+        <p>
+            Now, in terms of data quality, the RealWaste dataset was obtained from the UCI Machine Learning Repository, which is a well-established and reputable source for academic datasets widely used in research and education.  The dataset was originally developed and published in the peer-reviewed journal article by Single, Iranmanesh, and Raad [5] that was mentioned in the literature review section.  Also, the images were collected in authentic landfill environments, thus providing real-world variability and reducing the risk of bias from artificially staged samples.  The datasets were also carefully labeled by humans.  All these clues indicated that the source was of high quality and reliability. 
+        </p>
+    </div>
+
+    <div class="card" role="region" aria-label="V.	METHODS AND MLOPS">
+        <h2>V.	METHODS AND MLOPS</h2>
+        <h3>A. Pre-processing </h3>
+        <p>
+        As a high-level overview, this project aimed to be able to use CNNs to classify waste into nine different categories.  After downloading the 650-megabyte sized dataset from the UCI Machine Learning Repository, it was unzipped and stored in a shared Google Drive folder where other project files and artifacts were stored.  The project utilized shared Google Colab Python jupyter notebook files (.ipynb) to develop the workflow, process data, model the classifiers, evaluate them, and interpret them using explainable AI (XAI) techniques.  The pre-processing included randomly splitting the data into 70% training (3,395 images), 15% validation (706 images), and 15% test (651 images) datasets, which we were stored back in this Google Drive.  Furthermore, class imbalance was checked in the training set to ensure data quality.
+        </p>
+        <p>
+        For image preprocessing, both EfficientNetB0 and MobileNetV2 used the same training, validation, and testing sets of preprocessed images.  For the training set, all images were first resized to 256×256 pixels to standardize input dimensions for the CNNs and obtain a high accuracy through high image resolution.  Pixel values were also scaled to the range [-1, 1] for normalization, which facilitates faster and more stable learning.  To train the models on a variety of object presentations and improve generalizability, the training set images were augmented using multiple transformations. These included random rotations of ±36°, random translations of ±20% along both horizontal and vertical axes, random zooms of ±20%, horizontal flips with 50% probability, and random contrast adjustments of ±20%.  These augmentations would allow the models to recognize waste under different camera angles, orientations, positions, distances, and lighting conditions, thus simulating real-world sorting environments.  Additionally, any empty areas created by transformations were filled using the nearest pixel values to preserve image integrity.  Fig. 2 shows example transformations.
+        </p>
+        <p>
+        For the validation and testing images, preprocessing consisted only of resizing to 256×256 pixels and normalization to [-1,1].  No augmentations were applied, which ensured that evaluation metrics reflected performance on realistic, unaltered images. These preprocessing steps, including augmentation for training and standardized resizing and normalization for validation/testing was anticipated to improve model robustness, reducd overfitting, and enhanced generalization to unseen waste images.
+        </p>
+        <img src="artifacts/fig_2.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <h3>B. Modeling </h3>
+        <p>
+        As previously mentioned, the dataset was split into training
+        (70%), validation (15%), and test (15%) sets. The training set
+        was used to train the models, the validation set was used to
+        monitor performance during training for hyperparameter tuning
+        and model selection, and the test set was used to estimate the
+        final performance of the selected best model on unseen data
+        after deployment. Modeling was performed using Keras and
+        TensorFlow in Python to leverage transfer learning with pretrained convolutional neural networks (CNNs), EfficientNetB0
+        and MobileNetV2.
+        </p>
+        <p>
+            Before model development, exploratory data analysis
+            (EDA) was conducted on the training set to better understand
+            the dataset structure. Representative images from each class
+            were visualized to ensure data quality and verify that the data
+            made sense. As previously noted, all images were preprocessed
+            through resizing, normalization, and augmentation for the
+            training data, while only resizing and normalization were
+            applied to the validation and test sets; the code does this
+            automatically while modeling Also, before model
+            development, baseline models would be created and their
+            metrics would be computed against the validation and test sets.
+        </p>
+        <p>
+            To identify strong model configurations prior to full
+            training, hyperparameter optimization and tuning was
+            performed for both EfficientNetB0 and MobileNetV2 using
+            Keras Tuner’s Bayesian optimization. Bayesian optimization
+            constructs a probabilistic surrogate of the objective function
+            and iteratively proposes promising hyperparameter
+            combinations, enabling efficient exploration of the search space
+            with less computing resources compared to exhaustive grid
+            search. For both models, twelve sequential trials were
+            conducted for each CNN architecture, and each trial trained for
+            15 epochs on the 70% training set and evaluated on the 15%
+            validation set. Batch size was set to 64 samples for speed, and
+            images were processed at 256×256 resolution. Early stopping
+            was employed to halt training when validation accuracy failed
+            to improve for 5 consecutive epochs. Learning rate reduction
+            was applied to overcome loss plateaus, reducing the learning
+            rate by a factor of 0.5 if validation loss plateaued for 3
+            consecutive epochs. The hyperparameter search explored
+            learning rate, optimizer choice, dropout values, number of
+            dense units in the classification head, and conditional choices
+            for an optional second dense layer. The full hyperparameter
+            search space is summarized in TABLE I. After the Bayesian
+            search, the best hyperparameter set for each architecture,
+            defined as the configuration that achieved the highest validation
+            accuracy during the trials, was selected for subsequent transfer
+            learning and full training.
+        </p>
+        <p>TABLE I THE HYPERPARAMETER SEARCH SPACE</p>
+        <img src="artifacts/table_1.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>
+            EfficientNetB0 and MobileNetV2 were used as
+            convolutional backbones and initialized with ImageNet pretrained weights. To ensure a fair comparison between the two
+            candidate backbones and models, the classification head
+            attached to both EfficientNetB0 and MobileNetV2 was
+            identical and its structure (dense units, optional second dense
+            layer, and dropout values) was determined by the Bayesian
+            optimization. The EfficientNetB0 backbone architecture
+            consisted of one stem convolution layer followed by 16 mobile
+            inverted bottleneck convolution blocks and uses global average
+            pooling to convert the final feature maps into a feature vector.
+            A head convolution/dense layer processes this feature vector
+            and produces classification logits that feed into the shared
+            classification head. The MobileNetV2 backbone consists of
+            one initial convolution layer followed by seventeen inverted
+            residual bottleneck blocks, global average pooling, and a head
+            convolution/dense layer that similarly feeds the shared
+            classification head. Because the classification head was
+            identical and tuned through the same search process for both
+            networks, any observed performance differences are
+            attributable to differences in the backbone architectures and
+            their pre-trained representations rather than to differences in
+            classifier design.
+        </p>
+        <p>
+            Following hyperparameter selection, transfer learning was
+            applied to both CNNs. Initially, the base layers were frozen so
+            that only the newly added classification head was trainable.
+            This preserved the ImageNet learned features from
+            EfficientNetB0 and MobileNetV2 while allowing the
+            classification head to learn how to map those features to the
+            nine waste categories. Dataset specific high-level features were
+            then learned later during fine-tuning once deeper layers were
+            unfrozen. This initial stage with the frozen backbone trained
+            the classification head for 30 epochs with the same early
+            stopping and learning rate reduction policies employed during
+            the hyperparameter search. After initial training of the head,
+            fine-tuning was performed by unfreezing the top 50 layers of
+            each model so that higher level layers could learn more high
+            level features and patterns of the dataset images; fine-tuning
+            was conducted for an additional 15 epochs. Throughout
+            training and fine-tuning, the augmentation pipeline was applied
+            to the training data while validation and test images remained
+            mostly un-augmented, with the exception of rescaling
+            resolution and normalization, to provide realistic evaluation.
+        </p>
+        <p>
+            After the EfficienetNetB0 and MobileNetV2 models were
+            fully trained (with the training set), fine-tuned, and
+            hyperparameter optimized, they were used to make predictions
+            against the validation set and evaluated for predictive
+            performance. Local Interpretable Model-Agnostic
+            Explanations (LIME) was also applied to a subset of validation
+            images (the category that the model performed the worst at) to
+            visualize which regions were most influential to the
+            best/selected model’s predictions.
+        </p>
+        <p>
+            Afterwards, the model that achieved the highest validation
+            performance was selected for further evaluation on the test set
+            and for subsequent deployment. The selected model’s best
+            performing parameters from transfer learning and fine-tuning
+            were then used to retrain it on a larger dataset combining the
+            training and validation sets (85% of the full dataset). The
+            specific model selected is reported in the Results section. For
+            this retraining, all network layers were unfrozen and made
+            trainable to maximize adaptation to the waste classification
+            task. A low learning rate of 1×10-5 was used to preserve the
+            benefits of ImageNet pretraining while enabling deeper
+            refinement for the target task. Early stopping with a patience
+            of 7 epochs, along with dropout regularization, was applied
+            during training, which ran for 30 epochs. The best performing
+            epoch (29 of 30) was selected for final evaluation. The fully
+            trained, fine-tuned, and hyperparameter optimized model was
+            then tested on the test set to estimate real-world performance,
+            and LIME was applied to interpret model predictions and
+            visualize influential image regions. Again, LIME was applied
+            to a subset of the test images (the category that the model
+            performed the worst at).
+        </p>
+        <p>
+            LIME was applied only to the predictions made by the
+            best/selected model because this would be the model that would
+            be deployed in a production environment. Also, knowing why
+            the model made certain predictions would be useful in a waste
+            management facility to detect reasons for errors.
+        </p>
+        <h3>C. Evaluation</h3>
+        <p>
+            As previously mentioned, the 70% training set was used to
+            train and fine-tune the models, the 15% validation set was used
+            to obtain an estimate of the performance on unseen data for
+            hyperparameter tuning and model selection, and the 15% test
+            set was used to evaluate the performance of the best performing
+            model on unseen data and simulate deployment performance.
+            In the following sections, one will see the overall performance
+            metrics of accuracy, macro F1-score, weighted F1-score, and
+            kappa of the best performing EfficientNetB0 and MobileNetV2
+            configurations against the validation set. The goal was to
+            compare the performance of EfficientNetB0 and MobileNetV2
+            to see how the smaller sized model would perform on the same
+            dataset. Additionally, the same overall performance metrics
+            were displayed for the selected best performing single model
+            against the test set. 
+        </p>
+        <p>
+            The reasons these overall performance metrics were chosen
+            were accuracy (the ratio of correct to incorrect predictions)
+            captures the overall correctness; macro F1-score (the average
+            of F1-scores across all classes that balances precision and recall
+            equally) ensures that performance is balanced across all classes
+            regardless of class imbalance; weighted F1-score (the F1-score
+            averaged across classes and weighted by the number of true
+            instances in each class) emphasizes performance on classes
+            with more samples while still incorporating precision and
+            recall; and kappa (a measure of agreement between predicted
+            and true labels adjusted for chance) accounts for agreement
+            beyond chance, offering a more robust measure of predictive
+            reliability.
+        </p>
+        <p>
+            Additionally, the accuracy, precision (the proportion of
+            correctly predicted positive instances out of all predicted
+            positives), recall (the proportion of correctly predicted positive
+            instances out of all actual positives), F1-score (the harmonic
+            mean of precision and recall that balances correctness and
+            completeness), and support (the number of true instances) for
+            each class were output for the best performing EfficientNetB0
+            and MobileNetV2 configurations against the validation set.
+            Likewise, the same per class performance metrics were
+            displayed for the selected single best performing model against
+            the test set.
+        </p>
+        <p>
+            Furthermore, the confusion matrices as well as accuracy vs.
+            epoch and loss vs. epoch plots for the best performing
+            EfficientNetB0 and MobileNetV2 configurations against the
+            validation set were displayed. The confusion matrix will be
+            displayed for the selected best performing best model against
+            the tests.
+        </p>
+        <h3>D. Naïve Baseline Models</h3>
+        <p>
+            Three naïve baseline models were deployed to assess if the
+            overall MLOps pipeline was even worth performing rather than
+            randomly guessing or naïve approaches. The first naïve
+            baseline model simply predicted the majority class in the
+            training dataset. The second one predicted the uniform random
+            distribution of the classes. For example, each of the 9 classes
+            have a 1/9 chance of being selected. The last one predicted the
+            weighted random probability distribution of the classes. In
+            other words, the probability of selecting each class depends on
+            how common it is in the training dataset. Their overall
+            performance metrics of accuracy, macro F1-score, weighted
+            F1-score, and kappa against the validation and test sets were
+            computed. 
+        </p>
+        <p>
+            The two best performing EfficientNetB0 and MobileNetV2
+            configurations were considered successful if their overall
+            performance metrics were better than the naïve baseline
+            models’ performance metrics against the validation. The
+            overall project was considered a success if the finally selected
+            model out of the two performed better than the naïve baseline
+            models against the test set.
+        </p>
+        <h3>E. MLOps Pipeline Summary</h3>
+        <img src="artifacts/fig_3.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>Fig. 3. The MLOps pipeline used for this project</p>
+        <p>
+            Fig. 3 shows a summary of the MLOps pipeline used for
+            this project that is discussed in the MLOps and Methods section
+            of this report. Walking through the steps, the pipeline can be
+            broken down into different phases: pre-modeling, phase 0,
+            phase 1, phase 2, and phase 3. In pre-modeling, the dataset was
+            extracted from its UCI source before being split into
+            70%/15%/15% training, validation, and test sets. Also, the
+            naïve baseline models were created and evaluated to establish
+            minimum performance thresholds. Phase 0 mainly involved
+            hyperparameter tuning using the training and validation sets.
+            Phase 1 involved training and fine-tuning the models with the
+            optimal hyperparameters and evaluating them using the training
+            and validation sets. At this point, the best model was selected.
+            Furthermore, LIME was applied to the predictions made by the
+            best model against the validation set. Phase 2 was re-training
+            and fine-tuning the selected best model using the combined
+            training and validation sets. In phase 3, this final model would
+            be evaluated against the test set and LIME would be applied to
+            the predictions to emulate a production environment.
+        </p>
+        <h3>
+            F. Ethical-use Generative AI Tools
+        </h3>
+        <p>
+            Generative AI coding assistant tools were used for
+            assistance with debugging code and in translating pseudocode
+            into Python syntax. 
+        </p>
+        </div>
+        <div class="card" role="region" aria-label="VI. RESULTS">
+        <h2>VI. RESULTS</h2>
+        <h3>A. Optimal Hyperparameters for Each Model</h3>
+        <p>TABLE II. OPTIMAL HYPERPARAMETERS FOR EACH MODEL</p>
+        <img src="artifacts/table_2.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <h3>B. Performance Metrics and Evaluation of CNNs</h3>
+        <p>TABLE III. PER-CLASS EVALUATION METRICS FOR TUNED
+            EFFICIENTNETB0 AGAINST THE VALIDATION SET</p>
+        <img src="artifacts/table_3.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <img src="artifacts/fig_4.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>Fig. 4. Per-class accuracy for tuned EfficientNetB0 against the validation set.</p>
+        <img src="artifacts/fig_5.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>Fig. 5. Confusion matrix of true vs. predicted labels for validation set images by tuned EfficientNetB0.</p>
+        <img src="artifacts/fig_6.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>Fig. 6. EfficientNetB0 accuracy and loss on training and validation set.</p>
+        <p>TABLE IV. PER-CLASS EVALUATION METRICS FOR TUNED MOBILENETV2 AGAINST VALIDATION SET</p>
+        <img src="artifacts/table_4.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <img src="artifacts/fig_7.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>Fig. 7. Per-class accuracy for tuned MobileNetV2 against the validation set.</p>
+        <img src="artifacts/fig_8.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>Fig. 8. Confusion matrix of true vs. predicted labels for validation set images by tuned MobileNetV2.</p>
+        <img src="artifacts/fig_9.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>Fig. 9. MobileNetV2 Accuracy and Loss for training and validation set.</p>
+        <img src="artifacts/fig_10.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>Fig. 10. Model comparison on validation set.</p>
+        <p>TABLE V. OVERALL ACCURACY, MACRO F1-SCORE, WEIGHTED F1-
+            SCORE, AND KAPPA OF TUNED EFFICIENTNETB0, MOBILENETV2, and
+            NAÏVE BASELINES AGAINST THE VALIDATION SET</p>
+        <img src="artifacts/table_5.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">
+        <p>TABLE VI. PER-CLASS EVALUATION METRICS FOR TUNED
+            EFFICIENTNETB0 AGAINST THE TEST SET</p>
+        <img src="artifacts/table_6.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">   
+        <img src="artifacts/fig_11.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">    
+        <p>Fig. 11. Per-class accuracy for tuned EfficientNetB0 against the test set</p>
+        <img src="artifacts/fig_12.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">   
+        <p>Fig. 12. Confusion matrix of true vs. predicted labels for test set images by selected EfficientNetB0.</p>
+        <p>TABLE VII. OVERALL ACCURACY, MACRO F1-SCORE, AND KAPPA OF TUNED SELECTED EFFICIENTNETB0 AGAINST THE TEST SET</p>
+        <img src="artifacts/table_7.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">   
+        <h3>C. Explainable AI (XAI) LIME Images</h3>
+        <img src="artifacts/fig_13.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;">  
+        <p>Fig. 13.LIME XAI applied for example validation set images with correct EfficientNetB0 predictions.</p>
+        <img src="artifacts/fig_14.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;"> 
+        <p>Fig. 14. LIME XAI applied for example validation set images with incorrect EfficientNetB0 predictions.</p>
+        <img src="artifacts/fig_15.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;"> 
+        <p>Fig. 15. LIME XAI applied for example test set images with correct EfficientNetB0 predictions.</p>
+        <img src="artifacts/fig_16.png" alt="RealWaste File Structure" style="max-width: 100%; height: auto; margin-top: 10px;"> 
+        <p>Fig. 16. LIME XAI applied for example test set images with incorrect EfficientNetB0 predictions</p>
+    </div>
+    <div class="card" role="region" aria-label="VII. DISCUSSION AND FUTURE WORK">
+        <h2>VII. DISCUSSION AND FUTURE WORK</h2>
+        <p>
+        TABLE II shows the optimal hyperparameters for the
+        EfficientNetB0 and MobileNetV2 models obtained from
+        Bayesian optimization. For the EfficientNetB0 model, the
+        optimal learning rate selected was 0.005415. The model used
+        the AdamW optimizer, which incorporated weight decay to
+        reduce overfitting by penalizing large weights. The dropout
+        configuration consisted of two dropout values, [0.4, 0.4]. The
+        first dropout rate (0.4) corresponded to the dropout applied
+        immediately after the first dense layer in the classification head.
+        The second dropout rate (0.4) was applied before the final
+        softmax output layer, adding an additional layer of
+        regularization. The model used 256 dense units. This indicated
+        that its classification head consisted of a single dense layer with
+        256 neurons. Overall, this configuration corresponds to a
+        simple classification head architecture. This means the model
+        uses only one fully connected layer rather than a multi-layer
+        classifier.
+        </p>
+        <p>
+            For the MobileNetV2 model, the optimal learning rate
+            identified was 0.004970. This model used the Adam optimizer,
+            which adapts learning rates per parameter. The dropout
+            configuration for this model was [0.1, 0.4]. The first dropout
+            value (0.1) corresponds to dropout applied after the dense layer,
+            adding gentle regularization. The second dropout value (0.4)
+            was applied before the output layer, which provided stronger
+            regularization at the end of the network. The model used 128
+            dense units, forming a single dense classification layer with 128
+            neurons. The MobileNetV2 model used a simple classification
+            head architecture consisting of a single dense layer.
+        </p>
+        <p>
+            In terms of how these hyperparameters impacted the
+            models, AdamW, instead of Adam, optimizer for
+            EfficientNetB0 provided L2 regularization to improve
+            generalizability on the validation set. Also, increasing the
+            dropout rates reduced overfitting to assist in generalizability in
+            the transfer learning process. Also, the lack of the second dense
+            layer simplified the model for better generalizability. 
+        </p>
+        <p>
+            Based on the results in Fig. 6, Fig. 8, Fig. 10, and TABLE
+            V, the tuned EfficientNetB0 performed better than the
+            MobileNetV2 model in every metric (accuracy, macro F1-
+            score, weighted F1-score, and Kappa). So, EfficienetNetB0
+            was selected as the best final model. While MobileNetV2
+            performed better than chance, this was not comparable to the
+            accuracy of 91.3% achieved against EfficientNetB0 on the
+            validation dataset. The architecture of these two models is
+            different, as MobileNetV2 is a lighter, less complex model with
+            fewer pre-trained parameters than EfficientNetB0. This shows
+            that these architectural differences, combined with how much
+            pre-trained knowledge each model brings from ImageNet, can
+            influence the performance ceiling during transfer learning.
+        </p>
+        <p>
+            Moving on to baseline comparisons, the majority class was
+            plastic, making up about 19% of the training dataset, so that was
+            used for the majority class naïve baseline model. Also, as one
+            can see from TABLE V, both tuned EfficientNetB0 and
+            MobileNetV2 models outperformed the naïve baseline models
+            against the validation set. As a result, both tuned models were
+            considered successful in terms of modeling, hyperparameter
+            optimization, and better than simple naïve approaches. Also,
+            the Kappa values for the EfficientNetB0 and MobileNetV2
+            models were greater than 0.50, indicating that they were better
+            than random chance. 
+        </p>
+        <p>
+            Also, according to TABLE VII, the fine-tuned and further
+            trained, hyperparameter optimized, and selected best
+            performing model, EfficientNetB0, that was re-trained on the
+            combined training and validation sets, outperformed the naïve
+            baseline models when evaluated against the test set. This strong
+            test performance demonstrated that the model generalized well
+            beyond the data it was trained on and was a success as well as
+            better than naïve approaches. Consequently, the anticipated
+            production level performance of EfficientNetB0 appears
+            promising. Its strong accuracy against the test set suggests that
+            the model, after transfer learning and fine-tuning, is capable of
+            reliable inference in real-world scenarios. This includes
+            deployment on resource-constrained platforms, such as a
+            Raspberry Pi equipped with an AI accelerator like the Hailo
+            chip for real-time waste classification.
+        </p>
+        <p>
+            Furthermore, potential ways to increase the accuracy of
+            EfficientNetB0 and MobileNetV2 would be to unfreeze more
+            layers and to train for more epochs after unfreezing.
+        </p>
+        <p>
+            In terms of the per-class classification performances, as
+            seen in TABLE III and Fig. 4, the EfficientNetB0 model
+            struggled to predict struggled to predict miscellaneous trash,
+            textile trash, and plastic. Also, as seen in TABLE IV and Fig.
+            7, MobileNetV2 struggled to predict miscellaneous trash,
+            metal, and textile trash. For these classes, the models had poor
+            performance metrics.
+        </p>
+        <p>
+            In general, for both models, the waste class that performed
+            the worst was miscellaneous trash. This may be because
+            miscellaneous trash can contain components of other types of
+            trash and was a category akin to “other” with a diverse group of
+            objects. For instance, Fig. 16 shows that a crowbar was
+            misclassified as metal due to its metallic and reflective material.
+            However, the correct class was miscellaneous trash. Also,
+            plastic was often confused with metal, as seen in Fig. 14, which
+            may be due to a reflective surface on plastic. Also, glass can be
+            confused with plastic because of the similar colors and shapes
+            between plastic and glass bottles and cups.
+        </p>
+        <p>
+            A seen in Fig. 13, Fig. 14, Fig. 15, and Fig. 16, LIME
+            showed that the background in addition to the object were
+            image features contributing to the classification choices made
+            by both EfficientNetB0 and MobileNetV2. Additionally, the
+            shape of the object was a significant feature contributing to
+            classification with more square or bottle shaped objects being
+            classified as plastics. One potential way to attempt to increase
+            accuracy and make the model predictions less influenced by the
+            background would be to first perform object detection using
+            YOLO and then applying masking to remove the object from
+            the background prior to classification. This way, the
+            background is not used by the model to evaluate the type of
+            trash. This approach would be a good improvement on this
+            research because when trash is moving down a conveyer belt in
+            an actual application of a trash identification model to assist
+            with waste sorting, a combination of object detection and
+            segmentation would be used to separate out different objects
+            from each other before passing an image to a machine learning
+            model for quick classification.
+        </p>
+        <p>
+            In all, the results looked highly promising with high
+performance metrics; however, LIME revealed that the
+background was a significant feature used to classify the trash
+into categories. In terms of future work, researchers could
+experiment with deploying the models on edge-computing
+classification devices using a Raspberry Pi 5 equipped with an
+AI chip. Also, the researchers could use YOLO for objective
+detection and masking to prevent the models from using the
+background for classification features, as evident by LIME
+XAI. Furthermore, they could try to use other types of machine
+learning models, such as support vector machines, to replace
+the classification layer of EfficientNETB0 and MobileNetV2.
+Moreover, they could consider optimizing for performance on
+the validation dataset for other classes while ignoring or recategorizing miscellaneous trash to more specific classes.
+Lastly, they could integrate model training and fine-tuning with
+imagery of IR-sensor data to provide evidence of material
+composition for trash classification.
+        </p>
+    </div>
+    <div class="card" role="region" aria-label="VIII. CONCLUSION">
+        <h2>VIII. CONCLUSION</h2>
+        <p>In this project, the team investigated the potential of pretrained convolutional neural networks, specifically
+EfficientNetB0 and MobileNetV2, for multi-class waste image
+classification. The team used the RealWaste dataset from the
+UCI data repository along with transfer learning to further
+train, fine-tuned, and hyperparameter optimized using
+Bayesian optimization these pre-trained models. This project
+would add to the conversation of how AI, robotics, and
+automation can address the issues posed with manual waste
+sorting.</p>
+<p>
+    The results demonstrated that the EfficientNetB0 model
+consistently outperformed MobileNetV2 and had strong
+predictive capabilities across all key performance metrics,
+including accuracy, macro F1-score, weighted F1-score, and
+Kappa, against independent validation and test sets. Thus, the
+model achieved strong generalizability against unseen data.
+Both models exceeded the performance of naïve baseline
+models against the validation and test sets. This confirmed the
+success of the modeling and optimization strategies. LIME
+explainable AI analysis further highlighted the key features and
+image regions influencing the model predictions, offering
+insights for potential improvements such as object detection
+and background masking to address the issue of how the
+background played a role in classification.
+</p>
+<p>
+    Overall, the project successfully addressed all research
+questions. The team demonstrated that pre-trained CNNs can
+be effectively further trained, fine-tuned, and hyperparameter
+optimized for waste classification; identified EfficientNetB0 as
+the top-performing model achieving 92% accuracy on the test
+set; and showed that these models outperform simple baseline
+classification approaches. Additionally, the team applied
+explainable AI to enhance model interpretability, providing a
+foundation for potential real-world deployment and further
+research in AI-assisted waste management. This represents an
+achievement in increasing accuracy on the test set to 92% from
+a previous study that achieved 89% accuracy using the
+Inception V3 model. Another advancement is that
+EfficientNetB0 is smaller and thus more preferred for edgecomputing inference than Inception V3 [5].
+</p>
+    </div>
+    <div class="card" role="region" aria-label="ACKNOWLEDGMENTS">
+        <h2>ACKNOWLEDGMENTS</h2>
+        <p>The team would like to thank Dr. Nguyen of AIT 582 DL1
+and classmates for thoughtful comments related to the project
+proposal.</p>
+    </div>
+    <!-- References Card -->
+    <div class="card" role="region" aria-label="References">
+        <h2>References</h2>
+<ol>
+    <li>United Nations Environment Programme, "Global Waste Management Outlook 2024," 2024. [Online]. Available: 
+        <a href="https://www.unep.org/resources/global-waste-management-outlook2024" target="_blank">link</a>
+    </li>
+
+    <li>United States Environment Protection Agency, "National Overview: Facts and Figures on Materials, Wastes and Recycling," 2024. [Online]. Available: 
+        <a href="https://www.epa.gov/facts-and-figures-about-materials-waste-and-recycling/national-overview-facts-and-figures-materials" target="_blank">link</a>
+    </li>
+
+    <li>X. Lu, D. Jacob, Y. Zhang and S. Fan, "Observation-derived 2010–2019 trends in methane emissions and intensities from US oil and gas fields tied to activity metrics," <i>Earth, Atmospheric, and Planetary Sciences</i>, vol. 120, no. 17, pp. 324–347, 2023.</li>
+
+    <li>E. Eriksen, A. K. Afanou, A. M. Madsen, A. Straumfors and P. Graff, "An assessment of occupational exposure to bioaerosols in automated versus manual waste sorting plants," <i>Environmental Research</i>, vol. 218, p. 357, 2023.</li>
+
+    <li>S. Single, S. Iranmanesh and R. Raad, "RealWaste: A Novel Real-Life Data Set for Landfill Waste Classification Using Deep Learning," <i>Information</i>, vol. 14, no. 12, p. 633, 2023.</li>
+
+    <li>P. W. Laksono, A. Anisa and Y. Priyandari, "Deep learning implementation using convolutional neural network in inorganic packaging waste sorting," <i>Franklin Open</i>, vol. 8, no. 1, pp. 1000–1456, 2024.</li>
+
+    <li>I. Dawar, A. Srivastava, M. Singal, N. Dhyani and S. Rastogi, "A systematic literature review on municipal solid waste management using machine learning and deep learning," <i>Artificial Intelligence Review</i>, vol. 58, no. 183, p. 183, 2025.</li>
+
+    <li>T. Karmakar, "Introduction to EfficientNet," 2025. [Online]. Available: 
+        <a href="https://www.kaggle.com/code/iamtapendu/introduction-to-efficientnet" target="_blank">link</a>
+    </li>
+
+    <li>M. Tan and Q. V. Le, "EfficientNet: Improving Accuracy and Efficiency through AutoML and Model Scaling," 2019. [Online]. Available: 
+        <a href="https://research.google/blog/efficientnet-improving-accuracy-and-efficiency-through-automl-and-model-scaling/" target="_blank">link</a>
+    </li>
+
+    <li>M. Sandler, A. Howard, M. Zhu, A. Zhmoginov and L.-C. Chen, "MobileNetV2: Inverted Residuals and Linear Bottlenecks," <i>Computer Vision and Pattern Recognition</i>, vol. 1, no. 3, pp. 360–400, 2018.</li>
+
+    <li>Google Research, "MobileNetV2: The Next Generation of On-Device Computer Vision Networks," 2018. [Online]. Available:
+        <a href="https://research.google/blog/mobilenetv2-the-next-generation-of-on-device-computer-vision-networks/" target="_blank">link</a>
+    </li>
+
+    <li>M. Ribeiro, S. Singh and C. Guestrin, "“Why Should I Trust You?” Explaining the Predictions of Any Classifier," <i>Machine Learning</i>, vol. 5, no. 1, pp. 344–380, 2016.</li>
+
+    <li>R. Liu, "Higher accuracy on vision models with EfficientNet-Lite," 2020. [Online]. Available: 
+        <a href="https://blog.tensorflow.org/2020/03/higher-accuracy-on-vision-models-with-efficientnet-lite.html" target="_blank">link</a>
+    </li>
+
+    <li>Geeks for Geeks, "EfficientNet Architecture," 2025. [Online]. Available: 
+        <a href="https://www.geeksforgeeks.org/computer-vision/efficientnet-architecture/" target="_blank">link</a>
+    </li>
+
+    <li>N. Bailey, "A Look at the EfficientNet/EfficientNet-Lite Architecture," 2023. [Online]. Available: 
+        <a href="https://nathanbaileyw.medium.com/efficientnet-efficientnet-lite-blog-b850b94c965d" target="_blank">link</a>
+    </li>
+</ol>
+
+    </div>
+
+</body>
+</html>
